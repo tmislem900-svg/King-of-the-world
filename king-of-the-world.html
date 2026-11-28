@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>King of the World</title>
+<style>
+:root{--bg:#eef1f6;--fg:#14202e;--mu:#5d6b7c;--ln:#d3dae4;--pn:#fff;--ac:#c98a06;--land:#c9d1dc;--bd:#8793a3;--sea:#dbe7f3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--fg:#eaf0fa;--mu:#8fa0b6;--ln:#22304a;--pn:#121c30;--ac:#f2b53a;--land:#2b3a52;--bd:#4a5d7c;--sea:#08101d}}
+:root[data-theme="dark"]{--bg:#0b1220;--fg:#eaf0fa;--mu:#8fa0b6;--ln:#22304a;--pn:#121c30;--ac:#f2b53a;--land:#2b3a52;--bd:#4a5d7c;--sea:#08101d}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.4 "Trebuchet MS","Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#hud{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--pn);border-bottom:1px solid var(--ln)}
+#who{font-weight:700;flex:1}#dt{color:var(--ac);font-weight:700}
+#st{display:grid;grid-template-columns:repeat(5,1fr);background:var(--pn);border-bottom:1px solid var(--ln)}
+#st div{padding:5px 0;text-align:center;font-weight:700}
+#m{flex:1;min-height:0;background:radial-gradient(circle at 50% 40%,var(--sea),var(--bg))}
+#ts{position:absolute;top:92px;left:12px;right:12px;padding:10px 14px;border-radius:12px;background:var(--ac);color:#1a1200;font:700 16px/1.3 Georgia,serif;opacity:0;pointer-events:none;transition:opacity .4s}
+#ts.on{opacity:1}
+#sb{position:absolute;left:12px;right:12px;bottom:70px;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;background:var(--pn);border:1px solid var(--ln);box-shadow:0 4px 18px #0004}
+#sb b{flex:1}
+#sh{position:absolute;left:0;right:0;bottom:60px;max-height:58%;overflow:auto;padding:12px;background:var(--pn);border-radius:18px 18px 0 0;border-top:1px solid var(--ln);box-shadow:0 -6px 24px #0005}
+[hidden]{display:none!important}
+#nv{display:grid;grid-template-columns:repeat(5,1fr);height:60px;background:var(--pn);border-top:1px solid var(--ln)}
+#nv button{border:0;background:none;color:var(--mu);font:inherit;font-size:11px;padding:4px 0}
+#nv button span{display:block;font-size:22px;line-height:1.1}
+#nv button.go{color:#1a1200;background:var(--ac);font-weight:700}
+button{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:9px 13px;margin:0 6px 6px 0}
+button.p{background:var(--ac);color:#1a1200;border:0;font-weight:700}
+textarea,#ci{width:100%;font:inherit;padding:10px;background:var(--bg);color:var(--fg);border:1px solid var(--ln);border-radius:10px}
+.ch button{font-size:13px}
+#pj h3{margin:0 0 4px;font:700 20px/1.2 Georgia,serif}
+#pj i{color:var(--mu)}
+#pj .e{padding:8px 0;border-bottom:1px solid var(--ln)}#pj small{display:block;color:var(--mu)}
+.pl{display:inline-block;padding:4px 10px;border-radius:99px;margin:0 6px 6px 0;color:#fff;font-size:13px}
+#hm{position:fixed;inset:0;z-index:5;overflow:auto;background:radial-gradient(circle at 50% 0,var(--pn),var(--bg));padding:calc(env(safe-area-inset-top,0px) + 30px) 16px 40px}
+#hm h1{margin:0;font:700 32px/1.1 Georgia,serif;letter-spacing:2px;color:var(--ac);text-align:center}
+#lg{display:block;margin:0 auto 12px;width:200px;height:200px;border-radius:44px;filter:drop-shadow(0 6px 18px #0006)}
+#hm .sub{text-align:center;color:var(--mu);margin:6px 0 18px}
+#hm h4{margin:16px 2px 8px;color:var(--mu)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.k{margin:0;padding:12px;text-align:left;border-radius:14px;background:var(--pn);min-height:70px}
+.k span{display:block;font-size:24px}.k small{color:var(--mu)}
+#md,#cl{position:fixed;inset:0;z-index:8;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}
+#mc{background:var(--pn);border-radius:18px;padding:18px;max-width:420px;width:100%;border:1px solid var(--ln)}
+#mc h3{margin:0 0 6px}#mc p{margin:0 0 10px;color:var(--mu)}
+#cl{background:var(--bg);align-items:stretch;justify-content:flex-start;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 10px)}
+#cn{font-weight:700;flex:1}
+#cm{flex:1;overflow:auto;padding:10px 0}
+.b{max-width:82%;padding:9px 12px;border-radius:16px;margin:6px 0}
+.o{background:var(--pn);border:1px solid var(--ln)}.y{background:var(--ac);color:#1a1200;margin-left:auto}
+#x{position:fixed;inset:0;z-index:9;background:var(--pn);overflow:auto;padding-top:env(safe-area-inset-top,0px)}
+#x h2{margin:0;padding:10px 14px;font-size:14px;border-bottom:1px solid var(--ln)}
+table{border-collapse:collapse;font-size:13px}th,td{border:1px solid var(--ln);padding:4px 10px;text-align:right}th{background:var(--bg);color:var(--mu);font-weight:400}
+#nt{position:absolute;top:96px;left:10px;right:10px;z-index:3;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.nf{padding:9px 12px;border-radius:12px;background:var(--pn);border-left:5px solid var(--c);box-shadow:0 4px 16px #0005;animation:in .35s ease-out}
+.nf b{display:block;font-size:11px;letter-spacing:1px;color:var(--c)}
+.nf.out{animation:out .35s ease-in forwards}
+@keyframes in{from{transform:translateX(-110%);opacity:0}}
+@keyframes out{to{transform:translateX(110%);opacity:0}}
+#tv{position:absolute;left:0;right:0;bottom:60px;z-index:4;display:flex;align-items:center;overflow:hidden;background:#a9161f;color:#fff;transform:translateY(130%);transition:transform .5s}
+#tv.on{transform:none}
+#tl{padding:8px 10px;background:#fff;color:#a9161f;font-size:12px;letter-spacing:1px;flex:none}
+#tk{display:inline-block;white-space:nowrap;padding-left:100%;animation:mq 22s linear infinite}
+@keyframes mq{to{transform:translateX(-100%)}}
+#yr{position:fixed;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;font:700 96px Georgia,serif;color:var(--ac);background:#000b;opacity:0;pointer-events:none}
+#yr.on{animation:yr 2.2s ease}
+@keyframes yr{0%{opacity:0;transform:scale(.6)}20%,70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.4)}}
+#hm>*{position:relative;z-index:1}
+#hm>#bgc{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#lw{position:relative;width:200px;height:200px;margin:0 auto 14px}
+#lw #lg{margin:0;position:relative}
+#sun{position:absolute;left:50%;top:50%;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;background:repeating-conic-gradient(#ffd25e30 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 68%);mask:radial-gradient(circle,#000 18%,transparent 68%);animation:spin 45s linear infinite}
+#lg{animation:pop .9s cubic-bezier(.2,1.4,.4,1) backwards,flt 5s .9s ease-in-out infinite,gl 3s ease-in-out infinite}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+@keyframes flt{50%{transform:translateY(-8px) scale(1.02)}}
+@keyframes gl{50%{filter:drop-shadow(0 0 30px #ffd25eaa)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+@keyframes shim{to{background-position:-250% 0}}
+@keyframes tin{from{opacity:0;letter-spacing:14px}}
+@keyframes sw{0%,65%{left:-60%}100%{left:140%}}
+@keyframes em{50%{transform:translateY(-3px) rotate(-7deg)}}
+@keyframes ld{0%{box-shadow:0 0 0 0 #e5484dcc}100%{box-shadow:0 0 0 12px #e5484d00}}
+@keyframes hout{to{opacity:0;transform:scale(1.15)}}
+@keyframes gl2{50%{box-shadow:0 0 18px #f2b53a99}}
+#hm h1{background:linear-gradient(90deg,#b8780a,#ffe58a,#f2b53a,#ffe58a,#b8780a);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:tin 1s .3s ease-out backwards,shim 4s linear infinite}
+#hm .sub,#hm h4{animation:up .7s .6s ease-out backwards}
+#hm .k{position:relative;overflow:hidden;animation:up .6s cubic-bezier(.2,.9,.3,1) backwards;transition:transform .2s,box-shadow .2s}
+#hm .k:hover{transform:translateY(-3px);box-shadow:0 8px 22px #0006}
+#hm .k:active{transform:scale(.95)}
+#hm .k::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#ffffff26,transparent);transform:skewX(-20deg);animation:sw 5s infinite}
+#hm .k:nth-child(2n)::after{animation-delay:1.3s}
+#hm .k:nth-child(3n)::after{animation-delay:2.6s}
+#hm .k span{animation:em 3s ease-in-out infinite}
+#hm .k:nth-child(2n) span{animation-delay:.8s}
+#hm .live::before{content:"";position:absolute;top:10px;right:10px;width:9px;height:9px;border-radius:50%;background:#e5484d;animation:ld 1.4s infinite}
+#hm.out{animation:hout .5s ease-in forwards}
+#hm .p{animation:gl2 2.5s ease-in-out infinite}
+body.na *{animation:none!important;transition:none!important}
+#mk.on{background:#c0443a;color:#fff;animation:pl 1s infinite}
+@keyframes pl{50%{opacity:.55}}
+.sp{font-size:12px;color:var(--mu);text-align:center;margin:6px 0}
+:root{--sa:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+#sh{bottom:calc(60px + var(--sa))}
+#tv{bottom:calc(60px + var(--sa))}
+#sb{bottom:calc(70px + var(--sa))}
+#nt{top:calc(96px + var(--st))}
+#fk{top:calc(92px + var(--st))!important}
+#sh{bottom:calc(72px + var(--sa));z-index:5}
+#tv{bottom:calc(84px + var(--sa))}
+#sb{bottom:calc(98px + var(--sa))}
+#np{position:fixed;inset:0;z-index:6;background:#f3ecd9;color:#1a1a1a;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 8px) 14px calc(env(safe-area-inset-bottom,0px) + 28px);font-family:Georgia,serif}
+#npb{position:sticky;top:0;text-align:right;z-index:1}
+#np button{background:#1a1a1a;color:#f3ecd9;border:0;border-radius:8px;padding:6px 12px;margin:0 6px 6px 0;font:inherit;font-size:13px}
+#np button.p{background:#a9161f;color:#fff}
+.mh{font:900 32px/1 Georgia,serif;text-align:center;letter-spacing:1px;border-top:4px double #1a1a1a;border-bottom:1px solid #1a1a1a;padding:10px 0;margin-top:4px}
+.ed{text-align:center;font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:6px 0;border-bottom:3px solid #1a1a1a}
+.tg{margin:14px 0 4px;font:700 11px/1 Arial,sans-serif;letter-spacing:2px;color:#a9161f}
+.hl{margin:0;font:900 30px/1.1 Georgia,serif}
+.ph{font-size:56px;text-align:center;background:#d9cfb0;padding:12px;border:1px solid #1a1a1a;margin:8px 0}
+.lead{font-size:16px;line-height:1.45;margin:8px 0;border-bottom:1px solid #1a1a1a;padding-bottom:10px}
+.lead::first-letter{float:left;font-size:46px;line-height:.9;padding:4px 6px 0 0;font-weight:900}
+.ru{background:#e8dec2;border-left:4px solid #a9161f;padding:8px 10px;font-style:italic;margin:8px 0}
+.bx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.bo{border:1px solid #1a1a1a;padding:8px;font-size:13px}
+.bo b{display:block;border-bottom:1px solid #1a1a1a;margin-bottom:4px}
+.cols{column-count:1}
+@media(min-width:700px){.cols{column-count:2}}
+@media(min-width:1000px){.cols{column-count:3}}
+.ar{break-inside:avoid;border-bottom:1px solid #b9ad8c;padding:8px 0}
+.ar small{font:700 10px Arial,sans-serif;letter-spacing:1.5px;color:#a9161f}
+.ar h3{margin:2px 0;font-size:17px}
+.ar p{margin:2px 0;font-size:14px;line-height:1.45}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/dist/echarts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/world.js"></script>
+</head>
+<body>
+<div id="app">
+<div id="hud"><div id="who">King of the World</div><div id="dt"></div><button id="sg" style="margin:0">⚙️</button><button id="hb" style="margin:0">🙈</button></div>
+<div id="st"></div>
+<div id="m"></div>
+<div id="ts"></div><div id="nt"></div><div id="tv"><b id="tl"></b><span id="tk"></span></div><div id="yr"></div><button id="fk" hidden style="position:absolute;top:92px;right:12px;z-index:4">⏭ Passer</button>
+<div id="sb" hidden></div>
+<div id="sh" hidden><div id="pj"></div><div id="pd"></div><div id="pc"><div class="ch" id="ch"></div><textarea id="i" rows="2" placeholder="Ta décision…"></textarea><button class="p" id="s" style="margin-top:8px">Envoyer</button></div></div>
+<div id="nv"></div>
+</div>
+<div id="hm"><canvas id="bgc"></canvas><div id="lw"><div id="sun"></div><svg id="lg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Logo King of the World">
+<defs>
+<radialGradient id="bg" cx="50%" cy="45%" r="80%"><stop offset="0" stop-color="#12295a"/><stop offset=".6" stop-color="#070f24"/><stop offset="1" stop-color="#02050e"/></radialGradient>
+<radialGradient id="au" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd66b" stop-opacity=".95"/><stop offset=".45" stop-color="#f2a62a" stop-opacity=".45"/><stop offset="1" stop-color="#f2a62a" stop-opacity="0"/></radialGradient>
+<linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe58a"/><stop offset=".55" stop-color="#f2b53a"/><stop offset="1" stop-color="#b8780a"/></linearGradient>
+<linearGradient id="sk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4c9a0"/><stop offset=".55" stop-color="#d49a70"/><stop offset="1" stop-color="#8d5a3c"/></linearGradient>
+<linearGradient id="su" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f3066"/><stop offset="1" stop-color="#060a18"/></linearGradient>
+<linearGradient id="ln" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a74d0"/><stop offset=".45" stop-color="#0b1330"/><stop offset="1" stop-color="#04070f"/></linearGradient>
+<radialGradient id="vg" cx="50%" cy="50%" r="72%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".65"/></radialGradient>
+<linearGradient id="sh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a1208" stop-opacity="0"/><stop offset="1" stop-color="#2a1208" stop-opacity=".55"/></linearGradient>
+<clipPath id="gc"><circle cx="256" cy="236" r="190"/></clipPath>
+<path id="ry" d="M0 0 L-9 -380 L9 -380 Z"/>
+</defs>
+<rect width="512" height="512" fill="url(#bg)"/>
+<g transform="translate(256 232)" fill="#ffd25e" opacity=".16">
+<use href="#ry"/><use href="#ry" transform="rotate(15)"/><use href="#ry" transform="rotate(30)"/><use href="#ry" transform="rotate(45)"/><use href="#ry" transform="rotate(60)"/><use href="#ry" transform="rotate(75)"/><use href="#ry" transform="rotate(90)"/><use href="#ry" transform="rotate(105)"/><use href="#ry" transform="rotate(120)"/><use href="#ry" transform="rotate(135)"/><use href="#ry" transform="rotate(150)"/><use href="#ry" transform="rotate(165)"/><use href="#ry" transform="rotate(180)"/><use href="#ry" transform="rotate(195)"/><use href="#ry" transform="rotate(210)"/><use href="#ry" transform="rotate(225)"/><use href="#ry" transform="rotate(240)"/><use href="#ry" transform="rotate(255)"/><use href="#ry" transform="rotate(270)"/><use href="#ry" transform="rotate(285)"/><use href="#ry" transform="rotate(300)"/><use href="#ry" transform="rotate(315)"/><use href="#ry" transform="rotate(330)"/><use href="#ry" transform="rotate(345)"/>
+</g>
+<circle cx="256" cy="236" r="190" fill="#0a2243"/>
+<g clip-path="url(#gc)" fill="#12426e" stroke="#4db0ff" stroke-width="2" stroke-opacity=".8">
+<path d="M104 140 C140 100 196 112 208 152 C214 188 182 200 192 236 C198 270 170 300 148 346 C124 310 138 268 116 236 C92 202 88 168 104 140Z"/>
+<path d="M326 112 C374 98 414 136 402 184 C394 220 352 212 344 242 C356 286 334 326 300 352 C288 306 302 274 284 252 C292 220 324 210 320 180 C314 158 312 128 326 112Z"/>
+<path d="M404 140 C436 140 450 170 436 196 C418 186 400 172 404 140Z"/>
+<g fill="none" stroke-opacity=".3"><ellipse cx="256" cy="236" rx="80" ry="190"/><ellipse cx="256" cy="236" rx="140" ry="190"/><line x1="66" y1="236" x2="446" y2="236"/><line x1="80" y1="160" x2="432" y2="160"/><line x1="80" y1="312" x2="432" y2="312"/></g>
+</g>
+<circle cx="256" cy="236" r="190" fill="none" stroke="url(#gd)" stroke-width="7"/>
+<circle cx="256" cy="226" r="215" fill="url(#au)"/>
+<circle cx="256" cy="226" r="148" fill="none" stroke="#ffd25e" stroke-width="3" opacity=".7"/>
+<path d="M30 512 C36 420 108 376 256 368 C404 376 482 420 488 512 Z" fill="url(#su)"/>
+<path d="M44 470 C70 412 140 382 232 374" stroke="#ffcf5a" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/>
+<path d="M468 470 C442 412 372 382 280 374" stroke="#5aa6ff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
+<path d="M222 322 L222 394 Q256 416 290 394 L290 322 Z" fill="#b8835c"/>
+<path d="M222 322 L290 322 L290 352 Q256 368 222 352 Z" fill="#000" opacity=".3"/>
+<path d="M216 380 L256 444 L296 380 Q256 398 216 380Z" fill="#f2f5fa"/>
+<path d="M216 380 L256 444 L200 494 L126 426 Q152 394 216 380 Z" fill="#0d1631" stroke="#3c63b8" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M296 380 L256 444 L312 494 L386 426 Q360 394 296 380 Z" fill="#0d1631" stroke="#3c63b8" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M248 444 L264 444 L278 512 L256 522 L234 512 Z" fill="#9b1f27"/><path d="M256 450 L258 508" stroke="#d9535b" stroke-width="2" opacity=".6"/>
+<path d="M156 442 L158 428 L164 436 L168 426 L172 436 L178 428 L180 442 Z" fill="url(#gd)" stroke="#8a5a00" stroke-width="1.5" stroke-linejoin="round"/>
+<ellipse cx="180" cy="250" rx="11" ry="20" fill="#d9a67c"/><ellipse cx="332" cy="250" rx="11" ry="20" fill="#9b6845"/>
+<path d="M182 204 C180 150 212 124 256 124 C300 124 332 150 330 204 L328 252 C326 292 312 318 290 334 L272 348 L240 348 L222 334 C200 318 186 292 184 252 Z" fill="url(#sk)"/>
+<path d="M256 124 C300 124 332 150 330 204 L328 252 C326 292 312 318 290 334 L272 348 L256 348 Z" fill="url(#sh)"/>
+<path d="M186 262 C192 304 214 332 244 342 L256 346 L268 342 C298 332 320 304 326 262 C312 298 290 320 256 324 C222 320 200 298 186 262 Z" fill="#1b1210" opacity=".28"/>
+<path d="M180 200 C170 128 214 102 258 102 C308 102 342 134 334 200 C328 170 306 150 270 146 C236 142 196 156 180 200 Z" fill="#14100d"/>
+<path d="M204 138 C238 116 284 116 318 142" stroke="#6a5645" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/>
+<path d="M192 202 L248 194 M320 202 L264 194" stroke="#14100d" stroke-width="9" stroke-linecap="round"/>
+<path d="M196 214 L250 212 Q254 238 240 246 Q214 252 200 238 Q193 228 196 214 Z" fill="url(#ln)" stroke="#05070c" stroke-width="4" stroke-linejoin="round"/>
+<path d="M316 214 L262 212 Q258 238 272 246 Q298 252 312 238 Q319 228 316 214 Z" fill="url(#ln)" stroke="#05070c" stroke-width="4" stroke-linejoin="round"/>
+<path d="M250 218 Q256 213 262 218" stroke="#05070c" stroke-width="4" fill="none"/>
+<path d="M196 216 L178 212 M316 216 L334 212" stroke="#05070c" stroke-width="4" stroke-linecap="round"/>
+<path d="M204 220 L226 216 L212 236 L204 232 Z M290 218 L304 218 L296 232 Z" fill="#fff" opacity=".28"/>
+<ellipse cx="226" cy="232" rx="9" ry="5" fill="#4db0ff" opacity=".55"/><ellipse cx="288" cy="232" rx="9" ry="5" fill="#4db0ff" opacity=".4"/>
+<path d="M256 244 L247 280 Q256 288 270 280" stroke="#a8714a" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M270 252 L272 282" stroke="#2a1208" stroke-width="3" opacity=".25" stroke-linecap="round"/>
+<path d="M232 310 Q258 313 284 302" stroke="#4a1f19" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+<path d="M242 320 Q260 325 276 317" stroke="#a86c52" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>
+<path d="M256 332 L256 338" stroke="#8a5a3c" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+<g fill="#ffd25e"><circle cx="70" cy="88" r="3"/><circle cx="440" cy="70" r="2.5"/><circle cx="470" cy="190" r="2"/><circle cx="40" cy="240" r="2"/><circle cx="120" cy="44" r="2"/><circle cx="400" cy="30" r="2"/></g>
+<rect width="512" height="512" fill="url(#vg)"/>
+</svg></div><h1>KING OF THE WORLD</h1><div class="sub">Dirige un pays. Réécris l’histoire.</div><div id="hl"></div><h4>✍️ Ta propre situation</h4><textarea id="fr" rows="2" placeholder="Ex. 1936, la guerre d’Espagne éclate…"></textarea><button class="p" id="fg" style="margin-top:8px">Lancer</button></div>
+<div id="np" hidden><div id="npb"><button id="npx">✕ Fermer</button></div><div id="npc"></div></div>
+<div id="md" hidden><div id="mc"></div></div>
+<div id="cl" hidden><div style="display:flex;align-items:center"><div id="cn"></div><button id="cx" style="margin:0">Raccrocher</button></div><div id="cm"></div><div style="display:flex;gap:8px"><button id="mk" style="margin:0">🎤</button><input id="ci" placeholder="Parle ou écris…"><button class="p" id="cs" style="margin:0">▶</button></div><div style="margin-top:8px"><button id="vo" style="margin:0 6px 0 0">🔊 Voix</button><button id="hf" style="margin:0">🎧 Mains libres</button></div></div>
+<div id="x" hidden><h2>Budget_T4_2026.xlsx – Feuille 1</h2><table id="xt"></table></div>
+<script>
+const $=id=>document.getElementById(id);
+const FR={};"United States:États-Unis;Russia:Russie;China:Chine;Germany:Allemagne;United Kingdom:Royaume-Uni;Italy:Italie;Spain:Espagne;Poland:Pologne;Turkey:Turquie;Japan:Japon;India:Inde;Brazil:Brésil;Mexico:Mexique;Australia:Australie;Egypt:Égypte;Saudi Arabia:Arabie saoudite;Iraq:Irak;Korea:Corée du Sud;Dem. Rep. Korea:Corée du Nord;South Africa:Afrique du Sud;Algeria:Algérie;Morocco:Maroc;Netherlands:Pays-Bas;Sweden:Suède;Norway:Norvège;Denmark:Danemark;Greece:Grèce;Switzerland:Suisse;Austria:Autriche;Czech Rep.:Tchéquie;Hungary:Hongrie;Belarus:Biélorussie;Dem. Rep. Congo:RD Congo;Ethiopia:Éthiopie;Indonesia:Indonésie;Thailand:Thaïlande;Colombia:Colombie;Peru:Pérou;Greenland:Groenland;Iceland:Islande;Ireland:Irlande;Syria:Syrie;Lebanon:Liban;Libya:Libye;Sudan:Soudan;Myanmar:Birmanie;Yemen:Yémen;Jordan:Jordanie;United Arab Emirates:Émirats arabes unis;Tunisia:Tunisie;Cameroon:Cameroun;New Zealand:Nouvelle-Zélande;Serbia:Serbie;Croatia:Croatie;Bulgaria:Bulgarie;Lithuania:Lituanie;Latvia:Lettonie;Estonia:Estonie;Cambodia:Cambodge;Argentina:Argentine;Chile:Chili;Israel:Israël;Taiwan:Taïwan;Finland:Finlande;Romania:Roumanie;Moldova:Moldavie;Georgia:Géorgie;Armenia:Arménie;Azerbaijan:Azerbaïdjan".split(";").forEach(s=>{const[a,b]=s.split(":");FR[a]=b});
+const fr=n=>FR[n]||n;
+const SC=[["Conflits actuels","🔥","Monde actuel",2026,10,"Situation mondiale de novembre 2026 : guerre Russie–Ukraine et négociations, escalade Iran–Israël–États-Unis, Gaza et Cisjordanie, Soudan, RD Congo, Myanmar, Yémen, tensions Chine–Taïwan et Inde–Pakistan."],["Conflits actuels","⚔️","Ukraine – Russie",2026,10,"Guerre Russie–Ukraine en novembre 2026, avec des négociations impliquant les États-Unis."],["Conflits actuels","☢️","Iran – Israël – USA",2026,10,"Escalade militaire entre l’Iran, Israël et les États-Unis depuis février 2026."],["Conflits actuels","🕊️","Gaza et Cisjordanie",2026,10,"Conflit de Gaza et de Cisjordanie en novembre 2026."],["Conflits actuels","🌍","Soudan",2026,10,"Guerre civile au Soudan en novembre 2026, crise humanitaire."],["Conflits actuels","🌍","RD Congo",2026,10,"Conflits armés dans l’est de la RD Congo en novembre 2026."],["Conflits actuels","🌏","Myanmar",2026,10,"Guerre civile au Myanmar en novembre 2026."],["Conflits actuels","🌍","Yémen",2026,10,"Conflit et crise humanitaire au Yémen en novembre 2026."],["Conflits actuels","🌏","Chine – Taïwan",2026,10,"Tensions autour de Taïwan en novembre 2026."],["Conflits actuels","🌏","Inde – Pakistan",2026,10,"Tensions entre l’Inde et le Pakistan en novembre 2026."],["Histoire","👑","Napoléon 1805",1805,7,"Août 1805, Troisième Coalition contre la France de Napoléon."],["Histoire","💥","Guerre de 1914",1914,6,"Juillet 1914, crise des Balkans et système d’alliances."],["Histoire","✈️","Guerre de 1939",1939,7,"Août 1939, tensions avant l’invasion de la Pologne."],["Histoire","🚀","Crise de Cuba 1962",1962,9,"Octobre 1962, missiles soviétiques à Cuba, guerre froide."],["Histoire","🌴","Vietnam 1965",1965,2,"Mars 1965, escalade américaine au Vietnam, guerre froide."],["Histoire","🛢️","Guerre du Golfe 1990",1990,7,"Août 1990, invasion du Koweït par l’Irak."],["Histoire","🧩","Yougoslavie 1991",1991,5,"Juin 1991, éclatement de la Yougoslavie."],["Et si…","🔮","L’Allemagne gagne en 1914",1914,8,"Uchronie : en septembre 1914 l’Allemagne l’emporte sur la Marne et la guerre prend un autre cours."],["Et si…","🔮","L’URSS survit à 1991",1991,11,"Uchronie : en décembre 1991 le putsch réussit et l’URSS ne se dissout pas."],["Et si…","🔮","Cuba dégénère en 1962",1962,9,"Uchronie : en octobre 1962 la crise de Cuba dégénère en conflit direct."]];
+const PR="Tu es le maître du jeu d’une simulation géopolitique réaliste. Situation de départ : {S}. Le joueur est le chef d’État de {P}, nous sommes en {D}. Simule économie, diplomatie, armée, alliances, opinion ; les autres pays ont leurs intérêts et réagissent. Changements lents et plausibles. Se procurer des armes est relativement facile mais coûte du budget et tend les relations. Style court, comme une dépêche. Un empire ou un bloc est désigné par le pays de la carte qui le dirige (URSS = Russia, Reich = Germany). Réponds uniquement en JSON : {\"r\":\"2 phrases courtes max\",\"c\":\"g, e ou d (guerre, économie, diplomatie)\",\"u\":\"gros titre du mois, 8 mots max\",\"ru\":\"rumeur, 8 mots max\",\"m\":[[\"Territoire\",\"Contrôleur\"]],\"rel\":[[\"Pays\",\"a, r ou e\"]],\"s\":{\"b\":budget en milliards de dollars,\"a\":armée 0-100,\"w\":armement 0-100,\"st\":stabilité 0-100,\"p\":popularité 0-100},\"ev\":{\"t\":\"événement surprise, 10 mots max\",\"o\":[\"choix 1\",\"choix 2\",\"choix 3\"]} ou null,\"ap\":{\"p\":\"Pays\",\"t\":\"premier message du dirigeant qui appelle le joueur, 1 phrase\"} ou null}. Noms anglais exacts de la carte Natural Earth (ex. United States, Dem. Rep. Congo, Korea = Corée du Sud). m : 4 changements max (40 à l’initialisation : colonies, empires, blocs). rel : a=allié, r=rival, e=ennemi, 12 max, relations du joueur. ev : environ un mois sur trois. ap : environ un mois sur quatre. Ajoute aussi dans le JSON un champ \"n\" : 3 brèves d’actualité mondiale du mois (économie, sport, science, société, autres pays), chacune de la forme {\"t\":\"titre court\",\"x\":\"1 phrase\",\"c\":\"g, e, d ou s (société, sport)\"}.";
+const PC="Tu joues le chef d’État de {C} lors d’un appel avec le chef d’État de {P}, en {D}. Situation : {S}. Relation actuelle : {R}. Joue-le comme un personnage fictif de jeu : ne cite jamais de nom réel, parle avec son titre. Il a ses intérêts, son caractère et ses lignes rouges ; il peut refuser, marchander, menacer ou accepter. Réponds uniquement en JSON : {\"t\":\"réponse à la première personne, 1 à 3 phrases courtes\",\"rel\":\"a, r, e, n (neutre) ou null si inchangé\"}.";
+const CH=[["💰","Armes","Acheter des armes à l’étranger"],["🏭","Produire","Lancer la production d’armement"],["🪖","Mobiliser","Mobiliser l’armée"],["🤝","Alliance","Proposer une alliance"],["🚫","Sanctions","Imposer des sanctions"],["🧑‍💼","Conseillers","Demander l’avis de mes conseillers (Défense, Affaires étrangères, Économie)"],["🏁","Bilan","Faire le bilan de ma partie"]];
+const RC={a:"#3c9a5f",r:"#d98e2b",e:"#c0443a"},RN={a:"allié",r:"rival",e:"ennemi"},CAT={g:"Guerre",e:"Économie",d:"Diplomatie"};
+let me=null,T=0,ch=null,own={},rel={},S={},jour=[],une=null,txt="",flt="*",busy=0,sel=null,calls=[],cc=null,msgs=[],tab=null,bc=0;
+const dt=()=>['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'][T%12]+' '+Math.floor(T/12);
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const hue=c=>{let h=0;for(const k of c)h=(h*31+k.charCodeAt(0))%360;return h};
+const el=(t,x,p)=>{const e=document.createElement(t);if(x)e.textContent=x;if(p)p.append(e);return e};
+const btn=(p,x,f,c)=>{const b=el('button',x,p);b.onclick=f;if(c)b.className=c;return b};
+function modal(t,b,bs){const c=$('mc');c.replaceChildren();el('h3',t,c);if(b)el('p',b,c);bs.forEach(([l,f],i)=>btn(c,l,()=>{$('md').hidden=true;f&&f()},i?'':'p'));$('md').hidden=false}
+function toast(s){note('b','INFO',s,1)}
+function save(){try{localStorage.setItem('souverain',JSON.stringify({me,T,own,rel,S,jour,une,txt,calls}))}catch(e){}}
+let SET={snd:true,anim:true,sp:1},AC,FX=[];try{Object.assign(SET,JSON.parse(localStorage.getItem('souv-set')||'{}'))}catch(e){}
+document.body.classList.toggle('na',!SET.anim);
+const CAPS={};"United States:-77,38.9;Russia:37.6,55.8;China:116.4,39.9;France:2.35,48.85;Germany:13.4,52.5;United Kingdom:-0.1,51.5;Italy:12.5,41.9;Spain:-3.7,40.4;Poland:21,52.2;Ukraine:30.5,50.4;Turkey:32.9,39.9;Japan:139.7,35.7;India:77.2,28.6;Brazil:-47.9,-15.8;Canada:-75.7,45.4;Mexico:-99.1,19.4;Australia:149.1,-35.3;Egypt:31.2,30;Saudi Arabia:46.7,24.7;Iran:51.4,35.7;Iraq:44.4,33.3;Israel:35.2,31.8;Korea:127,37.6;Dem. Rep. Korea:125.7,39;South Africa:28.2,-25.7;Nigeria:7.5,9.1;Algeria:3,36.8;Morocco:-6.8,34;Argentina:-58.4,-34.6;Sweden:18,59.3;Norway:10.7,59.9;Finland:25,60.2;Greece:23.7,38;Pakistan:73,33.7;Indonesia:106.8,-6.2;Thailand:100.5,13.8;Vietnam:105.8,21;Philippines:121,14.6;Taiwan:121.5,25;Colombia:-74.1,4.7;Venezuela:-66.9,10.5;Chile:-70.7,-33.4;Peru:-77,-12;Cuba:-82.4,23.1;Ethiopia:38.7,9;Kenya:36.8,-1.3;Sudan:32.5,15.6;Libya:13.2,32.9;Syria:36.3,33.5;Afghanistan:69.2,34.5;Kazakhstan:71.4,51.2;Belarus:27.6,53.9;Romania:26.1,44.4;Hungary:19,47.5;Austria:16.4,48.2;Switzerland:7.4,46.9;Netherlands:4.9,52.4;Portugal:-9.1,38.7;Ireland:-6.3,53.3;Denmark:12.6,55.7;Dem. Rep. Congo:15.3,-4.3;Myanmar:96.1,19.8;Yemen:44.2,15.4;Jordan:35.9,31.9;Lebanon:35.5,33.9;Serbia:20.5,44.8;Georgia:44.8,41.7".split(';').forEach(s=>{const[a,b]=s.split(':');CAPS[a]=b.split(',').map(Number)});
+const AIR=[['United States','United Kingdom'],['France','Japan'],['China','Australia'],['India','Germany'],['Brazil','Spain'],['Russia','China'],['Saudi Arabia','United States'],['South Africa','United Kingdom'],['Canada','France'],['Japan','United States'],['Turkey','Egypt'],['Mexico','Argentina']];
+const SEA=[[[-74,38],[-40,44],[-8,49]],[[-5,36],[15,35],[32,31]],[[32,12],[60,12],[80,6]],[[80,6],[100,3],[122,22]],[[-10,5],[10,-30],[40,-35]],[[121,31],[145,25],[175,28]]];
+function cap(n){if(CAPS[n])return CAPS[n];try{const r=ch.getModel().getComponent('geo').coordinateSystem.getRegion(n);return r&&r.center?[r.center[0],r.center[1]]:null}catch(e){return null}}
+function capData(){const L=[],add=(n,c,s)=>{const p=cap(n);if(p)L.push({name:n,value:p,symbolSize:s,itemStyle:{color:c}})};if(me)add(me,'#4aa3ff',11);Object.keys(rel).forEach(k=>add(k,RC[rel[k]],6));if(sel&&sel!==me)add(sel,'#ffd966',9);return L}
+function ambient(){if(!ch)return;const on=SET.anim;ch.setOption({series:[{id:'air',data:on?AIR.map(([a,b])=>({coords:[cap(a),cap(b)]})).filter(d=>d.coords[0]&&d.coords[1]):[],effect:{period:9/SET.sp},lineStyle:{curveness:.2}},{id:'sea',data:on?SEA.map(c=>({coords:c})):[],effect:{period:16/SET.sp}},{id:'cap',showEffectOn:on?'render':'emphasis'}]})}
+function sv(){try{localStorage.setItem('souv-set',JSON.stringify(SET))}catch(e){}document.body.classList.toggle('na',!SET.anim);ambient()}
+function settings(){const s=SET;modal('Réglages','',[['🔊 Son : '+(s.snd?'activé':'coupé'),()=>{s.snd=!s.snd;sv();settings()}],['✨ Animations : '+(s.anim?'activées':'désactivées'),()=>{s.anim=!s.anim;sv();settings()}],['⏩ Vitesse : ×'+s.sp,()=>{s.sp=s.sp===1?2:s.sp===2?.5:1;sv();settings()}],['Fermer']])}
+$('sg').onclick=settings;
+function snd(k){if(!SET.snd)return;try{AC=AC||new AudioContext();if(AC.state==='suspended')AC.resume();const Q={n:[[880,0,.12],[1175,.1,.2]],r:[[220,0,.25,'sawtooth'],[185,.2,.35,'sawtooth']],f:[[523,0,.15],[659,.15,.15],[784,.3,.15],[1047,.45,.4]],r2:[[480,0,.2],[620,.3,.2]],p:[[90,0,1.6,'sawtooth',.04,200]]}[k]||[];Q.forEach(([f,s,d,w,v,f2])=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+s;o.type=w||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.linearRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.08,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)})}catch(e){}}
+function note(c,t,x,q){const C={g:'#3c9a5f',b:'#2b6cb0',y:'#d9a21b',r:'#c0443a'},box=$('nt'),d=el('div','',box);d.className='nf';d.style.setProperty('--c',C[c]||C.b);el('b',({g:'🟢',b:'🔵',y:'🟡',r:'🔴'}[c]||'🔵')+' '+t,d);d.append(document.createTextNode(x));if(!q)snd(c==='r'?'r':'n');while(box.children.length>3)box.firstChild.remove();setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),400)},5000/SET.sp);return d}
+function news(c,u){if(!u)return;$('tl').textContent={g:'URGENT',e:'ÉCONOMIE',d:'DIPLOMATIE'}[c]||'INFO';const k=$('tk');k.textContent=u+'   •   '+jour.slice(-3).reverse().map(e=>e.t).join('   •   ');k.style.animationDuration=Math.max(16,k.textContent.length/6)/SET.sp+'s';$('tv').classList.add('on');snd('n');clearTimeout(news.t);news.t=setTimeout(()=>$('tv').classList.remove('on'),12000/SET.sp)}
+function cine(t){const y=$('yr');y.textContent=t;y.classList.remove('on');void y.offsetWidth;y.classList.add('on');snd('f')}
+function cam(c,z,ms){if(!c||!ch)return;const g=ch.getOption().geo[0],c0=g.center||[10,25],z0=g.zoom||1.5,t0=performance.now();ms=ms/SET.sp;if(!SET.anim)ms=1;(function f(n){const k=Math.min(1,(n-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;ch.setOption({geo:{center:[c0[0]+(c[0]-c0[0])*e,c0[1]+(c[1]-c0[1])*e],zoom:z0+(z-z0)*e}});if(k<1)requestAnimationFrame(f)})(t0)}
+function fly(a,b,done){const A=cap(a),B=cap(b);if(!A||!B)return done();let k=0,tm;const end=()=>{if(k)return;k=1;clearTimeout(tm);$('fk').hidden=true;ch.setOption({series:[{id:'fl',data:[]}]});cam(B,3,700);setTimeout(done,500/SET.sp)};$('fk').hidden=false;$('fk').onclick=end;snd('p');ch.setOption({series:[{id:'fl',data:[{coords:[A,B]}],effect:{period:2.2/SET.sp}}]});tm=setTimeout(end,2300/SET.sp)}
+function flash(n){const p=cap(n);if(!p||!SET.anim)return;const o={name:n,value:p};FX.push(o);ch.setOption({series:[{id:'fx',data:FX.slice()}]});setTimeout(()=>{FX=FX.filter(x=>x!==o);ch.setOption({series:[{id:'fx',data:FX.slice()}]})},5000/SET.sp)}
+const PV={};
+function stat(){const box=$('st');box.replaceChildren();[['b','💰'],['a','🪖'],['w','🚀'],['st','⚖️'],['p','❤️']].forEach(([k,i])=>{const d=el('div','',box),v=S[k],o=PV[k];d.textContent=i+(v===undefined?'–':v);if(v!==undefined&&o!==undefined&&o!==v&&SET.anim){const t0=performance.now(),up=v>o;d.style.color=up?'#3c9a5f':'#c0443a';(function f(n){const q=Math.min(1,(n-t0)/(800/SET.sp));d.textContent=i+Math.round(o+(v-o)*q)+(up?'▲':'▼');if(q<1)requestAnimationFrame(f);else{d.textContent=i+v;setTimeout(()=>d.style.color='',1200)}})(t0);if(Math.abs(v-o)>=6)note(k==='b'?'y':up?'b':'r',{b:'ÉCONOMIE',a:'ARMÉE',w:'ARMEMENT',st:'STABILITÉ',p:'POPULARITÉ'}[k],(up?'Hausse':'Baisse')+' de '+Math.abs(v-o)+'.')}PV[k]=v})}
+setInterval(()=>{if(!SET.anim||!me||!ch||!$('cl').hidden)return;const al=Object.keys(rel).filter(k=>rel[k]==='a'),a=cap(me),b=al.length?cap(al[Math.random()*al.length|0]):null;if(!a||!b)return;ch.setOption({series:[{id:'fl',data:[{coords:[a,b]}]}]});setTimeout(()=>ch.setOption({series:[{id:'fl',data:[]}]}),3500/SET.sp)},30000);
+let MOOD='',REC=null,LIS=0,HF=false,VO=true,ONL=1;const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mn=m=>(m||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function sys(t){const d=el('div',t,$('cm'));d.className='sp';$('cm').scrollTop=1e9}
+function speak(t){if(!VO||!SET.snd||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),P={colere:[.85,1.18],desespere:[1.2,1.12],froid:[.85,.92],chaleureux:[1.05,1],tendu:[.95,1.08],calme:[1,.96]}[mn(MOOD)]||[1,1],h=hue(cc||'x'),v=speechSynthesis.getVoices().filter(x=>/^fr/i.test(x.lang));u.lang='fr-FR';if(v.length)u.voice=v[h%v.length];u.pitch=Math.max(.5,Math.min(2,P[0]+(h%5-2)*.07));u.rate=P[1]*Math.pow(SET.sp,.3);u.onend=()=>{if(HF&&!$('cl').hidden)listen()};speechSynthesis.speak(u)}catch(e){}}
+function listen(){if(!SR){sys('Micro non disponible ici : utilise le clavier ou la dictée de ton téléphone.');return}if(LIS){REC&&REC.stop();return}try{speechSynthesis.cancel();REC=new SR();REC.lang='fr-FR';REC.interimResults=true;REC.continuous=false;let fin='';REC.onstart=()=>{LIS=1;$('mk').classList.add('on')};REC.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;fin=s;$('ci').value=s};REC.onerror=e=>{LIS=0;$('mk').classList.remove('on');if(e.error==='not-allowed'||e.error==='service-not-allowed')sys('Le micro est bloqué ici. Ouvre le jeu dans un nouvel onglet ou utilise la dictée du clavier.')};REC.onend=()=>{LIS=0;$('mk').classList.remove('on');if(fin.trim())say2(fin.trim())};REC.start()}catch(e){sys('Micro indisponible.')}}
+function ring(n){ONL=0;const r=rel[n],ms={a:700,r:1800,e:2600}[r]||1200,miss=r==='e'?.3:r==='r'?.12:0,d=el('div','📞 Ça sonne…',$('cm'));d.className='sp';snd('r2');const id=setInterval(()=>snd('r2'),1100);setTimeout(()=>{clearInterval(id);if(Math.random()<miss){d.textContent='📵 '+fr(n)+' ne répond pas.';note('y','APPEL','Pas de réponse de '+fr(n)+'.');setTimeout(()=>$('cx').click(),1600);return}d.textContent='✅ En ligne avec '+fr(n)+'.';ONL=1},ms/SET.sp)}
+async function say2(t){t=typeof t==='string'?t:$('ci').value.trim();if(!t||bc)return;if(!ONL){sys('Patiente, ça sonne encore…');return}$('ci').value='';try{speechSynthesis.cancel()}catch(e){}bub(t,1);const sm=await use();if(!sm){sys('Ligne indisponible dans cet affichage.');return}bc=1;try{const r=await sm.json(PC.replace('{C}',fr(cc)).replace('{P}',fr(me)).replace('{D}',dt()).replace('{S}',txt).replace('{R}',rel[cc]?RN[rel[cc]]:'neutre')+'\nStyle : adapte ton ton à la situation réelle du pays (régime, stabilité, richesse, crises en cours, relation avec le joueur) : un pays en difficulté ou instable peut être hésitant, désespéré, demander de l’aide, être interrompu ou faire répondre un conseiller ; une grande puissance est sûre d’elle et brève ; un pays hostile est froid ou menaçant. Ajoute dans le JSON : "h" (humeur : calme, tendu, colere, desespere, froid ou chaleureux) et "w" (qui parle : dirigeant, conseiller ou ministre).\nConversation :\n'+msgs.join('\n'),{cache:false});const W={conseiller:'Son conseiller',ministre:'Son ministre'}[r.w]||'';MOOD=r.h||'';bub(String(r.t||'…'),0,W);if(r.rel==='n')delete rel[cc];else if(RC[r.rel])rel[cc]=r.rel;calls.push(fr(cc)+' : '+t+' → '+r.t);paint()}catch(e){sys('La ligne a coupé, réessaie.')}bc=0}
+function paper(){
+ const o=$('np'),c=$('npc'),h=(t,x,p,k)=>{const e=el(t,x,p);if(k)e.className=k;return e};o.hidden=false;o.scrollTop=0;c.replaceChildren();
+ h('div','LA GAZETTE DU MONDE',c,'mh');h('div','Édition n°'+(jour.length||1)+(txt?' · '+(jour.length?jour[jour.length-1].d:dt()):'')+(me?' · '+fr(me):''),c,'ed');
+ if(!jour.length){h('p','Aucune édition pour l’instant. Lance une partie, choisis ton pays puis passe un mois pour recevoir ton premier journal.',c,'ru');return}
+ const last=jour[jour.length-1];
+ h('div','À LA UNE',c,'tg');h('h1',(une&&une.u)||last.t,c,'hl');h('div',{g:'⚔️',e:'📈',d:'🤝',s:'⚽'}[last.c]||'🌍',c,'ph');h('p',last.t,c,'lead');
+ if(une&&une.ru)h('div','🕵️ Rumeur : '+une.ru,c,'ru');
+ const g=h('div','',c,'bx'),box=(t,L)=>{const b=h('div','',g,'bo');h('b',t,b);L.forEach(x=>h('div',x,b))},R=k=>Object.keys(rel).filter(n=>rel[n]===k).map(fr).join(', ')||'—',T2=Object.keys(own).filter(k=>own[k]!==k).map(k=>fr(k)+' → '+fr(own[k]));
+ box('📊 Chiffres',[['b','💰 Budget'],['a','🪖 Armée'],['w','🚀 Armement'],['st','⚖️ Stabilité'],['p','❤️ Popularité']].map(([k,n])=>n+' : '+(S[k]===undefined?'–':S[k])));
+ box('🌐 Relations',['🟢 Alliés : '+R('a'),'🟠 Rivaux : '+R('r'),'🔴 Ennemis : '+R('e')]);
+ box('🗺️ Territoires',T2.length?T2.slice(0,8):['Aucun changement de frontière.']);
+ box('📞 Diplomatie',calls.length?calls.slice(-4).reverse():['Aucun entretien récent.']);
+ h('div','TOUTES LES DÉPÊCHES',c,'tg');
+ const f=h('div','',c);[['*','Tout'],['g','Guerre'],['e','Économie'],['d','Diplo'],['s','Société']].forEach(([k,n])=>{const b=btn(f,n,()=>{flt=k;paper()});if(flt===k)b.className='p'});
+ const col=h('div','',c,'cols'),L=[];jour.slice().reverse().forEach(e=>{L.push({d:e.d,t:e.t,c:e.c});(e.n||[]).forEach(n=>L.push({d:e.d,t:n.t,x:n.x,c:n.c}))});
+ L.filter(i=>flt==='*'||i.c===flt).forEach(i=>{const a=h('article','',col,'ar');h('small',(i.d||'')+' · '+({g:'GUERRE',e:'ÉCONOMIE',d:'DIPLOMATIE',s:'SOCIÉTÉ'}[i.c]||'ACTUALITÉ'),a);if(i.x){h('h3',i.t,a);h('p',i.x,a)}else h('p',i.t,a)})}
+$('npx').onclick=()=>{$('np').hidden=true};$('tv').onclick=paper;
+function launch(f){const h=$('hm');if(!SET.anim){f();return}snd('f');h.classList.add('out');setTimeout(()=>{f();h.classList.remove('out')},480/SET.sp)}
+let HR=0;
+function homeFx(){if(HR||!SET.anim)return;HR=1;const c=$('bgc'),x=c.getContext('2d');let W,H,P,sh=null;const rs=()=>{W=c.width=innerWidth;H=c.height=innerHeight;P=Array.from({length:Math.min(70,W/6|0)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.8+.4,v:Math.random()*.3+.06,t:Math.random()*6}))};rs();addEventListener('resize',rs);(function f(){if($('hm').hidden){HR=0;removeEventListener('resize',rs);return}x.clearRect(0,0,W,H);for(const p of P){p.y-=p.v;p.t+=.03;if(p.y<-5){p.y=H+5;p.x=Math.random()*W}x.globalAlpha=.35+.35*Math.sin(p.t);x.fillStyle='#ffd25e';x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}if(!sh&&Math.random()<.005)sh={x:W*(.4+Math.random()*.6),y:Math.random()*H*.35,l:0};if(sh){x.globalAlpha=1-sh.l/55;x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(sh.x,sh.y);x.lineTo(sh.x+44,sh.y-22);x.stroke();sh.x-=10;sh.y+=5;if(++sh.l>55)sh=null}requestAnimationFrame(f)})()}
+$('who').onclick=()=>{if($('hm').hidden){$('hm').hidden=false;homeFx()}};
+homeFx();
+function paint(){
+  const dark=matchMedia('(prefers-color-scheme:dark)').matches;
+  (ch||{setOption(){}}).setOption({series:[{id:'cap',data:capData()}],geo:{itemStyle:{areaColor:css('--land'),borderColor:css('--bd')},regions:Object.keys(own).map(n=>{const c=own[n];let a=css('--land');
+    if(c===me)a=n===me?'#2b6cb0':'#4a90d9';else if(c!==n)a='hsl('+hue(c)+' 38% '+(dark?'42%':'62%')+')';else if(rel[n])a=RC[rel[n]];
+    return{name:n,itemStyle:{areaColor:a}}})}});
+  $('who').textContent=me?'🏛️ '+fr(me):'King of the World';$('dt').textContent=txt?dt():'';
+  stat();
+  jr();dp();bar();save()}
+function jr(){
+  const p=$('pj');p.replaceChildren();
+  if(une){el('h3',une.u||'',p);if(une.ru)el('i','Rumeur : '+une.ru,p)}
+  const f=el('div','',p);f.style.margin='8px 0';[['*','Tout'],['g','Guerre'],['e','Économie'],['d','Diplo']].forEach(([k,n])=>btn(f,n,()=>{flt=k;jr()}));
+  jour.slice().reverse().filter(e=>flt==='*'||e.c===flt).forEach(e=>{const d=el('div','',p);d.className='e';el('small',e.d+(CAT[e.c]?' · '+CAT[e.c]:''),d);d.append(document.createTextNode(e.t))})}
+function dp(){
+  const p=$('pd');p.replaceChildren();
+  el('div',sel?'Pays choisi : '+fr(sel):'Touche un pays sur la carte, puis appelle son dirigeant.',p).style.marginBottom='8px';
+  if(sel&&me&&sel!==me)btn(p,'📞 Appeler '+fr(sel),()=>call(sel),'p');
+  el('div','',p);Object.keys(rel).forEach(k=>{const s=el('span',fr(k)+' · '+RN[rel[k]],p);s.className='pl';s.style.background=RC[rel[k]];s.onclick=()=>{sel=k;dp();bar()}})}
+function bar(){
+  const b=$('sb');b.replaceChildren();if(!sel||!me){b.hidden=true;return}
+  b.hidden=false;el('b',fr(sel)+(own[sel]!==sel?' → '+fr(own[sel]):'')+(rel[sel]?' · '+RN[rel[sel]]:''),b);
+  if(sel!==me)btn(b,'📞',()=>call(sel),'p').style.margin=0;btn(b,'✕',()=>{sel=null;bar()}).style.margin=0}
+function pick(n){
+  if(!txt)return;
+  if(!me)return modal('Diriger '+fr(n)+' ?','',[['Oui, je dirige',()=>{me=n;paint();play('',1)}],['Non']]);
+  sel=n;dp();bar()}
+async function use(){try{return window.claude?await claude.use('sample'):null}catch(e){return null}}
+async function play(t,init){
+  if(!me){toast('Touche d’abord ton pays sur la carte.');return}if(busy)return;
+  busy=1;const sm=await use();if(!sm){busy=0;toast('Simulation indisponible dans cet affichage.');return}
+  $('s').disabled=true;const ld=note('b','INFO','Le monde réagit…',1);
+  try{
+    const c=Object.keys(own).filter(k=>own[k]!==k).slice(0,40).map(k=>k+' > '+own[k]).join('; ')||'aucun';
+    const q=PR.replace('{S}',txt).replace('{P}',fr(me)+' ('+me+')').replace('{D}',dt())+'\nStats : '+JSON.stringify(S)+'\nRelations : '+(Object.keys(rel).map(k=>k+':'+rel[k]).join(', ')||'aucune')+'\nContrôles modifiés : '+c+'\nDépêches récentes : '+(jour.slice(-3).map(e=>e.t).join(' | ')||'aucune')+'\nAppels récents : '+(calls.slice(-4).join(' | ')||'aucun')+'\nDécision du joueur : '+(init?'Initialise la partie : état de départ, relations, stats et première dépêche.':(t||'aucune, le monde évolue d’un mois'));
+    const r=await sm.json(q,{cache:false});
+    for(const[a,b]of(r.m||[]).slice(0,init?40:4))if(own[a]!==undefined&&own[b]!==undefined){if(!init&&own[a]!==b){flash(a);note(b===me?'g':'r','TERRITOIRE',fr(a)+' passe sous le contrôle de '+fr(b)+'.')}own[a]=b}
+    for(const[a,b]of(r.rel||[]).slice(0,12))if(own[a]!==undefined&&RC[b]){if(!init&&rel[a]!==b){note(b==='a'?'g':b==='e'?'r':'y',b==='a'?'NOUVELLE ALLIANCE':b==='e'?'CRISE DIPLOMATIQUE':'RELATIONS',fr(a)+' : '+RN[b]+'.');if(b==='a')cine('🤝')}rel[a]=b}
+    if(r.s)for(const k of['b','a','w','st','p']){const v=parseFloat(r.s[k]);if(isFinite(v))S[k]=Math.round(v)}
+    jour.push({d:dt(),t:String(r.r||'Rien de notable.'),c:r.c,n:Array.isArray(r.n)?r.n.slice(0,4).map(o=>({t:String(o.t||''),x:String(o.x||''),c:o.c})):[]});une={u:r.u,ru:r.ru};if(!init)T++;
+    $('i').value='';paint();news(r.c,une.u);if(!init&&T%12===0)cine(String(Math.floor(T/12)));if(r.ev&&r.ev.t)note('y','ÉVÉNEMENT MONDIAL',r.ev.t);
+    if(r.ev&&r.ev.t)modal('⚠️ '+r.ev.t,'',(r.ev.o||[]).slice(0,3).map(o=>[String(o),()=>play('Réponse à l’événement « '+r.ev.t+' » : '+o)]));
+    else if(r.ap&&own[r.ap.p]!==undefined)modal('📞 Appel entrant','Le dirigeant : '+fr(r.ap.p),[['Décrocher',()=>call(r.ap.p,String(r.ap.t||''))],['Ignorer']]);
+  }catch(e){toast('Simulation interrompue, réessaie.')}
+  busy=0;$('s').disabled=false;ld&&ld.remove()}
+function bub(t,y,w){const d=el('div','',$('cm'));d.className='b '+(y?'y':'o');if(w&&!y){const s=el('small',w,d);s.style.display='block';s.style.opacity='.7'}d.append(document.createTextNode(t));if(!y)d.style.borderLeft='4px solid '+({colere:'#c0443a',desespere:'#d9a21b',froid:'#6b8cae',chaleureux:'#3c9a5f',tendu:'#d98e2b'}[mn(MOOD)]||'transparent');$('cm').scrollTop=1e9;msgs.push((y?'Président : ':(w||'Dirigeant')+' : ')+t);if(!y)speak(t)}
+function call(n,open){cc=n;msgs=[];sel=n;$('cn').textContent='📞 '+fr(n);$('cm').replaceChildren();const go=()=>{$('cl').hidden=false;MOOD='';ONL=1;if(open)bub(open,0);else ring(n)};if(me&&n!==me&&!open&&SET.anim)fly(me,n,go);else go()}
+async function say(){
+  const t=$('ci').value.trim();if(!t||bc)return;$('ci').value='';bub(t,1);
+  const sm=await use();if(!sm){bub('(Ligne indisponible dans cet affichage.)',0);return}
+  bc=1;try{
+    const r=await sm.json(PC.replace('{C}',fr(cc)).replace('{P}',fr(me)).replace('{D}',dt()).replace('{S}',txt).replace('{R}',rel[cc]?RN[rel[cc]]:'neutre')+'\nConversation :\n'+msgs.join('\n'),{cache:false});
+    bub(String(r.t||'…'),0);if(r.rel==='n')delete rel[cc];else if(RC[r.rel])rel[cc]=r.rel;
+    calls.push(fr(cc)+' : '+t+' → '+r.t);paint();
+  }catch(e){bub('(La ligne a coupé, réessaie.)',0)}
+  bc=0}
+$('cs').onclick=say2;$('ci').onkeydown=e=>{if(e.key==='Enter')say2()};$('mk').onclick=listen;$('vo').onclick=()=>{VO=!VO;$('vo').textContent=VO?'🔊 Voix':'🔇 Muet';try{speechSynthesis.cancel()}catch(e){}};$('hf').onclick=()=>{HF=!HF;$('hf').style.background=HF?'var(--ac)':'';$('hf').style.color=HF?'#1a1200':'';if(HF)listen()};
+$('cx').onclick=()=>{$('cl').hidden=true;cam([10,25],1.5,800);try{speechSynthesis.cancel();REC&&REC.abort()}catch(e){}HF=false;$('hf').style.background='';$('hf').style.color='';if(msgs.length>1){jour.push({d:dt(),t:'📞 Entretien avec '+fr(cc)+(rel[cc]?' · '+RN[rel[cc]]:''),c:'d'});paint()}};
+function begin(text,y,m){
+  txt=text;T=y*12+m;me=null;Object.keys(PV).forEach(k=>delete PV[k]);rel={};S={};jour=[];une=null;calls=[];sel=null;Object.keys(own).forEach(k=>own[k]=k);
+  $('hm').hidden=true;go(null);ch&&ch.resize();paint();toast('Touche ton pays sur la carte.')}
+function go(k){tab=tab===k?null:k;$('sh').hidden=!tab;['pj','pd','pc'].forEach(x=>$(x).hidden='p'+{j:'j',d:'d',c:'c'}[tab]!==x&&true);
+  if(!tab)$('sh').hidden=true;[...$('nv').children].forEach(b=>b.style.color=b.dataset.k===tab?'var(--ac)':'')}
+[['m','🗺️','Carte'],['j','📜','Journal'],['d','📞','Diplo'],['c','🎯','Décider']].forEach(([k,i,n])=>{const b=btn($('nv'),'',()=>k==='j'?paper():go(k==='m'?null:k));b.dataset.k=k;el('span',i,b);b.append(n)});
+btn($('nv'),'',()=>play('')).className='go';$('nv').lastChild.append(el('span','▶'),'Mois');
+CH.forEach(([i,n,t])=>btn($('ch'),i+' '+n,()=>{$('i').value=t;$('i').focus()}));
+$('s').onclick=()=>{const t=$('i').value.trim();if(t){go(null);play(t)}};
+let g='',ci=0;SC.forEach(s=>{if(s[0]!==g){g=s[0];el('h4',g,$('hl'));$('hl').append(el('div'));$('hl').lastChild.className='g'}
+  const b=btn($('hl').lastChild,'',()=>launch(()=>begin(s[5],s[3],s[4])),'k');el('span',s[1],b);b.append(s[2]);b.style.animationDelay=(ci++*55+350)+'ms';if(s[0]==='Conflits actuels')b.classList.add('live')});
+$('fg').onclick=()=>{const v=$('fr').value.trim();if(!v)return;const y=v.match(/\b(1\d{3}|20\d{2})\b/);begin(v,y?+y[1]:2026,y?0:10)};
+try{if(localStorage.getItem('souverain')){const b=btn($('hl'),'▶ Continuer ma partie',()=>{try{const v=JSON.parse(localStorage.getItem('souverain'));me=v.me;T=v.T;Object.assign(own,v.own);rel=v.rel;S=v.S;jour=v.jour;une=v.une;txt=v.txt;calls=v.calls||[];$('hm').hidden=true;ch&&ch.resize();paint()}catch(e){}},'p');b.style.width='100%';$('hl').prepend(b)}}catch(e){}
+const tg=()=>{$('x').hidden=!$('x').hidden};$('hb').onclick=tg;$('x').ondblclick=tg;addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('md').hidden)$('md').hidden=true;else tg()}});
+let h='<tr><th></th>'+'ABCDEF'.split('').map(l=>'<th>'+l+'</th>').join('')+'</tr>';
+for(let r=1;r<=20;r++)h+='<tr><th>'+r+'</th>'+[0,1,2,3,4,5].map(()=>'<td>'+(Math.random()*9000+100|0)+'</td>').join('')+'</tr>';
+$('xt').innerHTML=h;go(null);
+try{
+  echarts.getMap('world').geoJson.features.forEach(f=>{own[f.properties.name]=f.properties.name});
+  ch=echarts.init($('m'));
+  ch.setOption({tooltip:{trigger:'item',formatter:p=>fr(p.name)+(rel[p.name]?' ('+RN[rel[p.name]]+')':'')},animationDurationUpdate:1200,geo:{map:'world',roam:true,zoom:1.5,center:[10,25],selectedMode:false,label:{show:false},emphasis:{label:{show:false},itemStyle:{areaColor:'#e0b84a'}},itemStyle:{areaColor:css('--land'),borderColor:css('--bd'),borderWidth:.5}},series:[{id:'air',type:'lines',coordinateSystem:'geo',silent:true,zlevel:2,effect:{show:true,period:9,trailLength:.25,symbol:'arrow',symbolSize:5,color:'#fff'},lineStyle:{width:0,opacity:0},data:[]},{id:'sea',type:'lines',coordinateSystem:'geo',silent:true,zlevel:2,effect:{show:true,period:16,trailLength:0,symbol:'rect',symbolSize:4,color:'#7fd0ff'},lineStyle:{width:.6,opacity:.25,color:'#7fd0ff'},data:[]},{id:'cap',type:'effectScatter',coordinateSystem:'geo',zlevel:3,rippleEffect:{brushType:'stroke',scale:3.5,period:4},symbolSize:7,data:[]},{id:'fx',type:'effectScatter',coordinateSystem:'geo',silent:true,zlevel:3,rippleEffect:{brushType:'fill',scale:6,period:2},itemStyle:{color:'#ff5a3c'},symbolSize:8,data:[]},{id:'fl',type:'lines',coordinateSystem:'geo',silent:true,zlevel:4,effect:{show:true,period:2.2,trailLength:.7,symbol:'arrow',symbolSize:12,color:'#ffd966'},lineStyle:{width:2,opacity:.7,color:'#ffd966',curveness:.25},data:[]}]});
+  ch.on('click',p=>{if(p.name)pick(p.name)});addEventListener('resize',()=>ch.resize());ambient();paint();
+}catch(e){$('m').style.padding='24px';$('m').textContent='La carte n’a pas pu se charger. Vérifie ta connexion puis recharge la page.'}
+</script>
+</body>
+</html>
